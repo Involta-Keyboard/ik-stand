@@ -1,0 +1,53 @@
+# Opt-in monitoring overlay. The alert rules in
+# service-configs/grafana/provisioning/alerting/ are read by the Grafana here;
+# without this file they are provisioning nobody loads.
+#
+#   docker compose --env-file .env -f docker-compose.yml \
+#                  -f docker-compose.monitoring.yml up -d
+#
+# Set GRAFANA_ADMIN_PASSWORD in the env file. Nothing is published except
+# Grafana's own port - Prometheus and cAdvisor stay on the compose network.
+services:
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    restart: unless-stopped
+    volumes:
+      - ./service-configs/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=15d'
+
+  # Container-level metrics. The restart counter behind Container Restarting
+  # comes from here, so losing cAdvisor loses BOTH container rules - which is
+  # why their noDataState is NoData and not OK.
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+
+  grafana:
+    image: grafana/grafana:11.6.1
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in the env file}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./service-configs/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  prometheus-data:
+  grafana-data:

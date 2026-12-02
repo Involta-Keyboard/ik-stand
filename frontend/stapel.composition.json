@@ -1,0 +1,158 @@
+{
+  "shell": {
+    "template": "topbar-sidenav",
+    "slots": {
+      "topbar.end": [
+        "auth.account_menu"
+      ]
+    },
+    "overrides": {},
+    "dropped": []
+  },
+  "navigation": {
+    "block": {},
+    "resolved": {
+      "platform": "react",
+      "preset": "dashboard",
+      "source": "default",
+      "chrome": "AppShell",
+      "sizeClasses": {
+        "compact": 0,
+        "medium": 768,
+        "expanded": 1200
+      },
+      "header": "app",
+      "primary": {
+        "compact": "drawer",
+        "medium": "rail",
+        "expanded": "side-panel"
+      },
+      "guest": {
+        "memberDestinations": "hide"
+      },
+      "audiences": {
+        "guest": {
+          "compact": {
+            "carrier": "stack",
+            "visible": [],
+            "more": []
+          },
+          "medium": {
+            "carrier": "stack",
+            "visible": [],
+            "more": []
+          },
+          "expanded": {
+            "carrier": "stack",
+            "visible": [],
+            "more": []
+          }
+        },
+        "member": {
+          "compact": {
+            "carrier": "drawer",
+            "visible": [
+              "recordings.list",
+              "app.benchmark",
+              "admin.root"
+            ],
+            "more": []
+          },
+          "medium": {
+            "carrier": "rail",
+            "visible": [
+              "recordings.list",
+              "app.benchmark",
+              "admin.root"
+            ],
+            "more": []
+          },
+          "expanded": {
+            "carrier": "side-panel",
+            "visible": [
+              "recordings.list",
+              "app.benchmark",
+              "admin.root"
+            ],
+            "more": []
+          }
+        }
+      },
+      "slots": {
+        "brand": "shell.brand",
+        "search": null,
+        "account": "auth.account_menu",
+        "cart": null,
+        "notifications": null,
+        "primaryAction": null,
+        "language": null,
+        "theme": "shell.theme",
+        "browse": null,
+        "footer": null
+      },
+      "home": "shell.home",
+      "signIn": "auth.login",
+      "bare": [],
+      "pending": [],
+      "notes": [
+        "account: auth.account_menu for a member; a guest sees the shell's sign-in entry",
+        "guest: internal accounts \u2014 the sign-in screen inside the shell, header only",
+        "no shortLabelKey on a destination a capped carrier shows (the full label is used): recordings.list, app.benchmark, admin.root"
+      ],
+      "reach": {
+        "/": "home",
+        "/app": "section",
+        "/app/admin": "menu:admin.root",
+        "/app/admin/auth-audit": "menu:admin.auth_audit",
+        "/app/admin/create-account": "menu:admin.users_create",
+        "/app/admin/service-keys": "menu:admin.service_keys",
+        "/app/admin/sso": "menu:admin.sso_orgs",
+        "/app/admin/staff-roles": "menu:admin.staff_roles",
+        "/app/benchmark": "menu:app.benchmark",
+        "/app/recordings": "menu:recordings.list",
+        "/app/recordings/:recordingId": "deep",
+        "/login": "signIn",
+        "/qr-confirm": "external",
+        "/share/:linkToken": "deep"
+      },
+      "paths": {
+        "auth.login": "/login",
+        "auth.qr_confirm": "/qr-confirm",
+        "share.view": "/share/:linkToken",
+        "recordings.list": "/app/recordings",
+        "recordings.detail": "/app/recordings/:recordingId",
+        "app.benchmark": "/app/benchmark",
+        "admin.root": "/app/admin",
+        "admin.sso_orgs": "/app/admin/sso",
+        "admin.service_keys": "/app/admin/service-keys",
+        "admin.staff_roles": "/app/admin/staff-roles",
+        "admin.users_create": "/app/admin/create-account",
+        "admin.auth_audit": "/app/admin/auth-audit"
+      },
+      "labels": {
+        "file": "src/app.labels.json",
+        "missing": []
+      },
+      "generated": {
+        "frontend/src/routes.tsx": "8d7bec62b3189194ba720ee5952325c1b7f087cd1ab49124ed56d6cd98583a2b",
+        "frontend/src/nav.generated.ts": "cbb4dab9f642da213bab91d86637174fed4708c18e319a6705c313ca35a6c72b",
+        "frontend/src/chrome.generated.tsx": "a94d79edf70698a1b62593345edd3efba79b191baa33628c598aff8a56b37fc7",
+        "frontend/src/embeds.generated.tsx": "b844e203aadb4ade2f5c711cc3e132d20bd01c7e8165613dff185cf42832f1f1",
+        "frontend/src/AppPage.tsx": "8338e67ce0c53cd3211b8c8d0596e829dcee2faca379942cf41dba90d493fdad",
+        "frontend/src/app.labels.generated.ts": "1d774bfe59e3043f19f6bf87902a2391790dc49c07550041e540e3eae4ea7817"
+      }
+    }
+  },
+  "auth": {
+    "model": "internal",
+    "gated": true
+  },
+  "theme": "default",
+  "modules": [
+    "auth",
+    "cdn",
+    "agent",
+    "docs",
+    "recordings"
+  ]
+}

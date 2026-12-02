@@ -1,0 +1,44 @@
+{
+  "name": "ik-stand-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@11.9.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run --passWithNoTests",
+    "gen:tokens": "stapel-tokens --theme ./stapel.theme.json --out ./src/stapel-tokens --targets core",
+    "gen:tokens:check": "stapel-tokens --theme ./stapel.theme.json --out ./src/stapel-tokens --targets core --check"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "@stapel/image": "^0.4.2",
+    "@stapel/auth-react": "^0.28.3",
+    "@stapel/cdn-react": "^0.8.2",
+    "@stapel/recordings-react": "^0.13.0",
+    "@stapel/core": "^0.31.0",
+    "@tanstack/react-query": "^5.102.8",
+    "react-router": "^7.18.3",
+    "@stapel/shell-react": "^0.20.1",
+    "antd": "^6.6.2",
+    "@stapel/tokens-antd": "^0.22.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@stapel/eslint-plugin": "^0.16.0",
+    "@stapel/tokens": "^0.8.1",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "eslint": "^9.0.0",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.71.2",
+    "vite": "^6.0.0",
+    "vitest": "^3.2.7"
+  }
+}

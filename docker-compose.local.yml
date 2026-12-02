@@ -1,0 +1,182 @@
+# Local stack (docker-compose.local.yml) — the LOCAL MACHINE's compose file.
+# Naming canon: `local` = this machine; dev/stage/prod compose names are
+# reserved for STANDS (prod = docker-compose.yml, deployed via deploy/).
+#
+# SELF-CONTAINED on purpose — no `include:` of docker-compose.base.yml.
+# Root cause (found live in CI): several docker compose versions reject
+# overriding a service that arrives via include ("services.nginx conflicts
+# with imported resource"), and the local stack NEEDS a differently-wired
+# nginx (envsubst template proxying to Vite instead of serving the built
+# frontend) and backend (dev settings, source bind mounts). So the local
+# stack declares its own copies of the shared infra instead of fighting
+# include semantics. Local volumes are suffixed -local so a prod compose
+# run on the same machine never shares database state with the local stack.
+#
+# Run:  make env-local   # once: .env.local from .env.local.example
+#       docker compose -f docker-compose.local.yml --env-file .env.local up
+# Then: http://localhost:${HTTP_PORT:-8080}
+#
+# NOTE: `volumes:` is declared BEFORE `services:` on purpose — `services:`
+# must stay the LAST top-level section in this file: stapel-new-service's
+# _update_compose_file() appends each backend service by raw text at EOF.
+name: ik-stand-local
+
+volumes:
+  db-data-local:
+  redis-data-local:
+  frontend-node-modules:
+  ik-models-local:
+  s3-data-local:
+  # named by svc-*.yml (extends brings the refs along). static-content is
+  # unused locally (runserver serves static itself); media-content is where
+  # uploads land, and the local nginx serves /media/ from it, as prod does.
+  static-content:
+  media-content:
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-stapel}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-stapel}"
+      POSTGRES_MULTIPLE_DATABASES: "stapel_main,stapel_ik_stand"
+    volumes:
+      - db-data-local:/var/lib/postgresql/data
+      - ./service-configs/postgres/ensure-databases.sh:/usr/local/bin/ensure-databases.sh:ro
+    command: >
+      bash -c "
+        docker-entrypoint.sh postgres &
+        until pg_isready -h 127.0.0.1 -U $${POSTGRES_USER:-stapel}; do sleep 1; done
+        until /usr/local/bin/ensure-databases.sh; do sleep 1; done
+        wait
+      "
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-stapel}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data-local:/data
+
+  # Dev canon (§57): plain node image — no bespoke Dockerfile to go stale —
+  # runs the Vite dev server with hot reload; logs via
+  # `docker compose -f docker-compose.local.yml logs -f frontend`.
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm install -g pnpm@11.9.0 && pnpm install --config.confirmModulesPurge=false && pnpm dev --host 0.0.0.0 --port 5173"
+    environment:
+      VITE_BACKEND_TARGET: "http://${BACKEND_UPSTREAM:-svc-ik-stand:8000}"
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
+    restart: unless-stopped
+
+  # Local nginx: mounts service-configs/nginx-local at /etc/nginx/templates
+  # ONLY (never conf.d — that stays writable inside the container so the
+  # nginx image's own envsubst step can render
+  # templates/default.conf.template -> conf.d/default.conf, OVERWRITING the
+  # image's shipped default site; the template MUST be named
+  # default.conf.template for that overwrite to happen). Proxy targets are
+  # env vars with compose-network defaults — override in .env.local for a
+  # native run (backend/frontend on the host).
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./service-configs/nginx-local:/etc/nginx/templates:ro
+      # Uploaded media, served from the volume the backend writes (prod's
+      # shape). nocopy: nginx:alpine ships a root-owned /media, and an empty
+      # volume seeded from it leaves the backend (uid 10001) unable to create
+      # MEDIA_ROOT/<slug>.
+      - type: volume
+        source: media-content
+        target: /media
+        read_only: true
+        volume:
+          nocopy: true
+    environment:
+      BACKEND_UPSTREAM: "${BACKEND_UPSTREAM:-svc-ik-stand:8000}"
+      FRONTEND_LOCAL_UPSTREAM: "${FRONTEND_LOCAL_UPSTREAM:-frontend:5173}"
+    depends_on:
+      - frontend
+
+  # ASR engine (ik-engine.yml): internal, no host port, no nginx route.
+  ik-engine:
+    extends:
+      file: ik-engine.yml
+      service: ik-engine
+    volumes:
+      - ik-models-local:/models
+
+  # S3 for recordings (SeaweedFS): the browser PUTs to presigned URLs on
+  # localhost:8333; the backend talks to http://s3:8333. The identity is built
+  # at start from IK_S3_ACCESS_KEY / IK_S3_SECRET_KEY (.env.local, generated by
+  # `make env-local`), so no credential is committed.
+  s3:
+    image: chrislusf/seaweedfs:3.97
+    environment:
+      IK_S3_ACCESS_KEY: "${IK_S3_ACCESS_KEY:?run make env-local}"
+      IK_S3_SECRET_KEY: "${IK_S3_SECRET_KEY:?run make env-local}"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        printf '{"identities":[{"name":"ik-stand","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}'
+        "$$IK_S3_ACCESS_KEY" "$$IK_S3_SECRET_KEY" > /tmp/s3.json
+        && exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/tmp/s3.json
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - s3-data-local:/data
+    restart: unless-stopped
+
+  # One-shot: the recordings bucket (S3Backend does not create it).
+  s3-init:
+    image: ${IMAGE_TAG_IK_STAND}
+    env_file: ".env.local"
+    restart: "no"
+    entrypoint: ["python", "-c", "import os,time,boto3; c=boto3.client('s3',endpoint_url=os.environ['IK_S3_ENDPOINT_URL'],aws_access_key_id=os.environ['IK_S3_ACCESS_KEY'],aws_secret_access_key=os.environ['IK_S3_SECRET_KEY'],region_name='us-east-1')\nfor i in range(60):\n  try:\n    b=os.environ['IK_S3_BUCKET']; [c.create_bucket(Bucket=b) for _ in [0] if b not in [x['Name'] for x in c.list_buckets().get('Buckets',[])]]; print('bucket ready'); break\n  except Exception as e: print('waiting for s3:', e); time.sleep(2)\nelse: raise SystemExit(1)"]
+    depends_on:
+      - s3
+
+  # Backend service(s) appended below by stapel-new-service (dev-mode block:
+  # .env.local + config.settings.dev + source bind mounts).
+
+  svc-ik-stand:
+    extends:
+      file: svc-ik-stand.yml
+      service: svc-ik-stand
+    env_file: ".env.local"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+    volumes:
+      - ./svc-ik-stand:/app
+      - ./stapel_core:/app/stapel_core:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  svc-ik-stand-bench:
+    extends:
+      file: svc-ik-stand.yml
+      service: svc-ik-stand-bench
+    env_file: ".env.local"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+    volumes:
+      - ./svc-ik-stand:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      svc-ik-stand:
+        condition: service_healthy
+

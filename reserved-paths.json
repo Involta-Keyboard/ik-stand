@@ -1,0 +1,28 @@
+{
+  "reservedPathPrefixes": [
+    "/admin",
+    "/staticfiles",
+    "/media",
+    "/auth/api",
+    "/auth/swagger",
+    "/auth/schema.json",
+    "/auth/admin",
+    "/cdn/api",
+    "/cdn/swagger",
+    "/cdn/schema.json",
+    "/cdn/admin",
+    "/agent/api",
+    "/agent/swagger",
+    "/agent/schema.json",
+    "/agent/admin",
+    "/docs/api",
+    "/docs/swagger",
+    "/docs/schema.json",
+    "/docs/admin",
+    "/recordings/api",
+    "/recordings/swagger",
+    "/recordings/schema.json",
+    "/recordings/admin",
+    "/ws/docs"
+  ]
+}

@@ -1,0 +1,26 @@
+# Prometheus scrape config. `stapel-new-service` appends a job per service.
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Container-level metrics (restart counters, last-seen) behind the
+  # Container Down / Container Restarting rules.
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+
+
+  - job_name: 'svc-ik-stand'
+    static_configs:
+      - targets: ['svc-ik-stand:8000']
+        labels:
+          service: 'ik-stand'
+    metrics_path: '/ik-stand/api/metrics/'
+    scrape_interval: 30s
+
+  # Redis and PostgreSQL exporters: add jobs here when you deploy them.

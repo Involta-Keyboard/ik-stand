@@ -1,0 +1,282 @@
+server {
+    listen 80;
+    server_name _;
+    client_max_body_size 50m;
+    resolver 127.0.0.11 valid=10s;
+
+    # Non-obvious trap (owner postmortem: "/admin loses the port"): nginx
+    # ITSELF redirects /admin -> /admin/ BEFORE proxy_pass, and builds an
+    # ABSOLUTE Location URL from the internal $server_port (80 inside the
+    # container). Port 80 is the http default so it gets omitted — the
+    # browser lands on the host WITHOUT the externally mapped port (:8080
+    # etc). port_in_redirect / server_name_in_redirect do NOT fix this
+    # (both still use the internal port). absolute_redirect off makes
+    # nginx emit a RELATIVE Location, which the browser resolves against
+    # the address bar — correct for any external port mapping. Pairs with
+    # proxy_set_header Host $http_host below (keeps the port for redirects
+    # the BACKEND builds).
+    absolute_redirect off;
+
+    # Deferred upstream resolution: proxy_pass with a VARIABLE makes nginx
+    # resolve the upstream per request (via the resolver above) instead of
+    # at config load — a literal `proxy_pass http://svc:8000` makes nginx
+    # refuse to START at all while that container is down ("host not found
+    # in upstream"), which would deadlock `compose up`'s ordering.
+    set $stapel_backend http://${BACKEND_UPSTREAM};
+    set $stapel_frontend http://${FRONTEND_LOCAL_UPSTREAM};
+
+    # Host is forwarded as $http_host (NOT $host: that strips the port —
+    # on a local stack at :8080, or any non-443 stand, absolute links and
+    # redirects the backend builds would silently lose the port).
+    #
+    # Reserved namespace, checked BEFORE the Vite catch-all below (see
+    # NGINX_CONF's prod twin + the project's AGENTS.md §5). Static files
+    # aren't collected in dev — Django's runserver serves them itself — so
+    # they proxy to the backend like the API does. Media is NOT a runserver
+    # route (config/urls.py mounts none): uploads land in the media-content
+    # volume, which docker-compose.local.yml mounts here at /media exactly as
+    # prod does, so dev serves them the way prod does, from the volume.
+    location /staticfiles/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+    }
+
+    # stapel-cdn keeps the clean copies and originals of watermarked images
+    # under <slug>/protected/ and non-image originals (documents, voice
+    # notes) under <slug>/private/ (STAPEL_CDN PROTECTED_MEDIA_PREFIX /
+    # PRIVATE_MEDIA_PREFIX, defaults here). They are served only through
+    # signed links, never from the public media route. A regex location
+    # wins over the /media/ prefix below.
+    location ~ ^/media/[^/]+/(protected|private)/ {
+        return 404;
+    }
+
+    location /media/ {
+        alias /media/;
+    }
+
+    # Backend locations below are GENERATED from the project's actual lib
+    # selection (STAPEL_LIBS url_prefixes + the service slug + admin) — never
+    # a hand-maintained list: adding a lib to the project regenerates its
+    # rule by construction (owner directive: the "forgot /calendar in the
+    # proxy" class of bug must be impossible).
+    location /ik-stand/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location /admin/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /auth/api/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /auth/swagger/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location = /auth/schema.json {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /auth/admin/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /cdn/api/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /cdn/swagger/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location = /cdn/schema.json {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /cdn/admin/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /agent/api/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /agent/swagger/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location = /agent/schema.json {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /agent/admin/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /docs/api/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /docs/swagger/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location = /docs/schema.json {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /docs/admin/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /recordings/api/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /recordings/swagger/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location = /recordings/schema.json {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /recordings/admin/ {
+        proxy_pass $stapel_backend;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    location ^~ /ws/docs/ {
+        proxy_pass $stapel_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+
+    # Everything else — the Vite dev server (HMR websocket included).
+    location / {
+        proxy_pass $stapel_frontend;
+        proxy_set_header Host $http_host;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

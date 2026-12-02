@@ -1,0 +1,68 @@
+services:
+  svc-ik-stand:
+    env_file: ".env"
+    image: ${IMAGE_TAG_IK_STAND}
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: svc-ik-stand/Dockerfile
+    command: >
+      sh -c "sh bootstrap.sh && ${RUN_CMD}"
+    environment:
+      POSTGRES_DB: "stapel_ik_stand"
+      # The shared volumes below are where this service's static and media
+      # trees live IN THE CONTAINER. settings/base.py defaults them to a
+      # writable path inside the checkout so the project's own gates pass off
+      # the container too; here is where the container's answer is given.
+      STATIC_ROOT: "/app/staticfiles/ik-stand/"
+      MEDIA_ROOT: "/app/media/ik-stand/"
+    volumes:
+      - static-content:/app/staticfiles
+      - media-content:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    # The probe speaks to the process the way the edge does under EVERY
+    # settings tier: Host is the service's own name (settings/base.py adds it
+    # to ALLOWED_HOSTS after the env list), and prod.py exempts the health
+    # paths from SECURE_SSL_REDIRECT. "localhost" is not in a production
+    # ALLOWED_HOSTS, so the old probe got 400 (and with the host right, the
+    # redirect would send it to https://) — unhealthy on every real stand.
+    # 127.0.0.1, not localhost: gunicorn binds 0.0.0.0, never ::1.
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c 'import urllib.request as u; u.urlopen(u.Request(\"http://127.0.0.1:8000/ik-stand/api/health/\", headers={\"Host\": \"svc-ik-stand\"}), timeout=4)'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # Speech benchmark worker: fills pending matrix cells through ik-engine
+  # (manage.py ik_bench_worker). One cell at a time; a stopped worker resumes
+  # at the first unfinished cell.
+  svc-ik-stand-bench:
+    env_file: ".env"
+    image: ${IMAGE_TAG_IK_STAND}
+    restart: unless-stopped
+    command: sh -c "python manage.py ik_bench_worker"
+    environment:
+      POSTGRES_DB: "stapel_ik_stand"
+    depends_on:
+      db:
+        condition: service_healthy
+      svc-ik-stand:
+        condition: service_healthy
+
+  # Uncomment when FUNCTION_TRANSPORT=nats: serves this service's comm
+  # Functions over NATS request-reply (see manage.py serve_functions).
+  # svc-ik-stand-functions:
+  #   env_file: ".env"
+  #   image: ${IMAGE_TAG_IK_STAND}
+  #   command: sh -c "python manage.py serve_functions"
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_DB: "stapel_ik_stand"
+  #   depends_on:
+  #     - nats
+  #     - db

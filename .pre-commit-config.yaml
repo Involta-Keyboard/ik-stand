@@ -1,0 +1,64 @@
+# Install: pip install pre-commit && pre-commit install
+# Run on demand: pre-commit run --all-files
+# Drift/auto-fix: `stapel-config-manifest .` (no --check) regenerates
+# CONFIG.MD — review the diff and commit it.
+repos:
+  - repo: local
+    hooks:
+      - id: stapel-verify
+        name: stapel-verify (R/SWAP/CFG/URL/ADO/MIG/DOC/NGX/EADDR/FED codes)
+        entry: stapel-verify .
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: eslint-frontend
+        name: eslint (@stapel/eslint-plugin, frontend/)
+        entry: sh -c "cd frontend && npx eslint ."
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: config-manifest-check
+        name: stapel-config-manifest --check (CONFIG.MD drift)
+        entry: stapel-config-manifest . --check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: reserved-paths-check
+        name: stapel-reserved-paths --check (reserved-paths.json drift)
+        entry: stapel-reserved-paths . --check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: api-docs-check
+        name: stapel-docs --check (docs/api.en.md + api.ru.md drift)
+        entry: stapel-docs . --check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: gen-client-check
+        name: stapel-gen-client --check (generated-override client drift; no-op without an override)
+        entry: stapel-gen-client . --check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: tokens-check
+        name: stapel-tokens --check (frontend/src/stapel-tokens drift; Sec.68 neutral colour dictionary)
+        entry: sh -c "cd frontend && npm run gen:tokens:check"
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: presenter-catalog-check
+        name: manage.py presenter_catalog --check (PRESENTERS.MD drift)
+        entry: sh -c "cd svc-ik-stand && python manage.py presenter_catalog --check --out ../PRESENTERS.MD"
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  - repo: local
+    hooks:
+      - id: boot-contract
+        name: verify_boot_contract.sh (bootstrap/probe contract per service)
+        entry: sh scripts/verify_boot_contract.sh
+        language: system
+        pass_filenames: false
+        always_run: true

@@ -1,0 +1,52 @@
+include:
+  - docker-compose.base.yml
+
+services:
+
+  # Prod canon (§57): one-shot writer — populates the frontend-dist volume nginx
+  # serves from (see docker-compose.base.yml). Not a long-lived service:
+  # `restart: "no"`, runs once per `docker compose up` and again on demand via
+  # `docker compose run --rm frontend-build`.
+  frontend-build:
+    build:
+      context: ./frontend
+    restart: "no"
+    environment:
+      FRONTEND_KEEP_PREVIOUS: "${FRONTEND_KEEP_PREVIOUS:-2}"
+    volumes:
+      - frontend-dist:/output
+
+  # Add backend services from their individual .yml files:
+  # svc-app:
+  #   extends:
+  #     file: svc-app.yml
+  #     service: svc-app
+  #   volumes:
+  #     - ./svc-app:/app
+  #     - ./stapel_core:/app/stapel_core:ro
+
+  # ASR engine (ik-engine.yml): internal, no host port, no nginx route.
+  ik-engine:
+    extends:
+      file: ik-engine.yml
+      service: ik-engine
+    volumes:
+      - ik-models:/models
+
+  svc-ik-stand:
+    extends:
+      file: svc-ik-stand.yml
+      service: svc-ik-stand
+    ports:
+      - "5679:5678"
+    volumes:
+      - ./svc-ik-stand:/app
+      - ./stapel_core:/app/stapel_core
+
+  svc-ik-stand-bench:
+    extends:
+      file: svc-ik-stand.yml
+      service: svc-ik-stand-bench
+
+volumes:
+  ik-models:

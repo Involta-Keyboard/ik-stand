@@ -1,0 +1,46 @@
+# Runtime dependencies of a Stapel service.
+# stapel_core itself is vendored as a git submodule at the project root
+# and copied into the image by the Dockerfile; these are its dependencies
+# plus the service runtime.
+Django>=5.1
+djangorestframework>=3.14
+djangorestframework-dataclasses>=1.2
+drf-spectacular>=0.27
+django-cors-headers>=4.3
+django-redis>=5.4
+PyJWT>=2.8
+cryptography>=41.0
+requests>=2.31
+psycopg[binary]>=3.1
+gunicorn>=21.2
+celery>=5.3
+
+# Dev / test / controls (used by config.settings.dev, pytest, `make lint`)
+django-debug-toolbar>=4.2
+debugpy>=1.8
+pytest>=7.4
+pytest-django>=4.7
+ruff>=0.4
+
+# Add service-specific dependencies below.
+
+# stapel-cdn's image pipeline (auto-wired: cdn selected via --modules) — the [images]
+# extra pulls pyvips, and libvips is a SYSTEM library, not a wheel: this service's
+# Dockerfile builds the pyvips wheel in its vips-builder stage and installs
+# libvips42t64 plus the libheif codec plugins in the runtime stage. Which
+# formats decode is a property of THAT image, not of this line — see the
+# Dockerfile's apt line for the package behind each ALLOWED_IMAGE_EXTENSIONS
+# entry, and stapel_cdn.checks.E004 for what happens at boot when one is gone.
+stapel-cdn[images]>=0.31.3,<0.32
+# stapel_core — registry pin v0.99.7 (stapel-tools checks it against PyPI at release)
+stapel-core>=0.99.7,<0.100
+# stapel_auth — registry pin v0.54.1 (stapel-tools checks it against PyPI at release)
+stapel-auth[celery]>=0.54.1,<0.55
+# stapel_cdn — registry pin v0.31.3 (stapel-tools checks it against PyPI at release)
+stapel-cdn>=0.31.3,<0.32
+# stapel_agent — registry pin v0.40.1 (stapel-tools checks it against PyPI at release)
+stapel-agent>=0.40.1,<0.41
+# stapel_docs — registry pin v0.10.2 (stapel-tools checks it against PyPI at release)
+stapel-docs>=0.10.2,<0.11
+# stapel_recordings — registry pin v0.47.0 (stapel-tools checks it against PyPI at release)
+stapel-recordings[s3]>=0.47.0,<0.48

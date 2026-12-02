@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@stapel/recordings-react@0.12.0 || 0.13.0'
+  - '@stapel/auth-react@0.28.3'

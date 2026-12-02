@@ -1,0 +1,18 @@
+# ASR engine: built from a sibling checkout of the ik-asr-engine repository,
+# ../ik-asr-engine by default (override with IK_ENGINE_DIR, a path relative to
+# this directory or absolute). Local models on CPU (default) or GPU. Internal
+# only: no host port, no nginx route. svc-ik-stand reaches it over the compose
+# network (stapel-agent STT providers, WHISPER_BASE_URL); users never do.
+services:
+  ik-engine:
+    build:
+      context: ${IK_ENGINE_DIR:-../ik-asr-engine}
+      args:
+        FLAVOR: "${IK_FLAVOR:-cpu}"
+        DEVICE: "${IK_DEVICE:-cpu}"
+    restart: unless-stopped
+    environment:
+      IK_DEVICE: "${IK_DEVICE:-cpu}"
+      IK_THREADS: "${IK_THREADS:-0}"
+      IK_ENABLED_MODELS: "${IK_ENABLED_MODELS:-}"
+      IK_API_KEY: "${IK_API_KEY:-}"

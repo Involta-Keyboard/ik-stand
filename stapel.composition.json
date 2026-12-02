@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "generator": "stapel-create-project",
+  "provenance": {
+    "schema": "stapel.provenance/1",
+    "tool": "stapel-tools",
+    "version": "0.87.0",
+    "recipe": null,
+    "hash": "sha256",
+    "files": {
+      "frontend/.dockerignore": "44197a05c2f4fab8578ebf36c0ef149aead66c1d4e36e766838171c0cd1c23a5",
+      "frontend/.gitignore": "28c5cefa5ad87f7116a693595c9cdae71e79d5f150f5dc23647b0ffce670fd88",
+      "frontend/Dockerfile": "57b25c8a94b280e7d88a5d7829908851a2fe4616d88d957aef53aec05fead970",
+      "frontend/README.md": "afd416ed647bc2f0b9aba3b020c9039dba4eb1fc8fde0cad93de9ef34688b72c",
+      "frontend/eslint.config.js": "dca7c71af28cf1a0767ed50fd10c3e71444d2ac8ced9cb0925d064e511683478",
+      "frontend/frontend-publish.sh": "268261c2ec75496abe115405a715a3731e3c23dc3e96ccac8434819883a3e19f",
+      "frontend/index.html": "69c2a05760bb5e0989ac6eadda9a93d93deb2a35ecd78e7940b7e386deb238f0",
+      "frontend/package.json": "8b39a4644da88a7e52f6e0bc825f5469821c62823dc2b6ce07def6a4f9bd0678",
+      "frontend/pnpm-workspace.yaml": "ac02d96368617c760f093cfe61fdec64b6244007ab3553e0d6621f706f54a353",
+      "frontend/src/AdminGate.tsx": "6dc8fce7008fb5394af2675798a2338ce2970b9906cdc052b5dfd1dbb889a1b1",
+      "frontend/src/AdminSection.tsx": "270f1793b2def7d6f61eee787bac35d411ed80d0871d95f0d1b2c187429f8989",
+      "frontend/src/NavPlaceholder.tsx": "752358e860a663f264b76e9a6d20067515232e743006604b781c06d2b76da64e",
+      "frontend/src/NotFoundPage.tsx": "b73fd25ce5491a4506b5b3a704b24914a6f5910c209ee7ade1b1708bbc5b9883",
+      "frontend/src/ProtectedRoute.tsx": "e66054487264996474d7f56df3efea3a4738cd73a46285d33d1d8f49ce7d1ecf",
+      "frontend/src/__tests__/generated.test.ts": "54c42b37257573ae0d291aaf8bce3f5cd9deb35deb495f38eec0e3e65c65dccb",
+      "frontend/src/__tests__/nav.test.ts": "2784a331275c8f609e3a154ea488432d3721cee9092e59c02c14a4cf3cdd21d2",
+      "frontend/src/__tests__/shell-lint.test.ts": "09e93ff037d71bf4b9a3ca127937371c57ba15b68125230823f6d5122597e109",
+      "frontend/src/__tests__/shell.test.tsx": "4897fb579bea7f84307958b2feee885e95b7ce0b933a80316ffa09d8e26f20bc",
+      "frontend/src/app.labels.generated.ts": "1d774bfe59e3043f19f6bf87902a2391790dc49c07550041e540e3eae4ea7817",
+      "frontend/src/app.labels.json": "e43df5297c56302406db5687aa5adf1917b09421b585d52260cac431a73aeff7",
+      "frontend/src/app.pages.ts": "0deb0d22261aaf5c3246519069359ce3748057fa875a7ad775ed333621fcbd20",
+      "frontend/src/chrome.generated.tsx": "a94d79edf70698a1b62593345edd3efba79b191baa33628c598aff8a56b37fc7",
+      "frontend/src/embeds.generated.tsx": "b844e203aadb4ade2f5c711cc3e132d20bd01c7e8165613dff185cf42832f1f1",
+      "frontend/src/i18n/keys.ts": "90b08659b2bae89af45e31ff7b922234bfb6aa2c8dc1f7d8258f83f930684f2c",
+      "frontend/src/main.tsx": "dface2f7e75cf1702fce7e02f0e0472acfe93f56334b8f0facf4f5eff2b53ca1",
+      "frontend/src/mandateSource.ts": "4550bfc32928005d412a353d8c5526d1c50a72d0a5b4a6c088a52c39a5cc405b",
+      "frontend/src/modules.tsx": "ec7f1795f931f5fd8681155d843572b40437a856937d530bb003366bb1271750",
+      "frontend/src/nav.generated.ts": "cbb4dab9f642da213bab91d86637174fed4708c18e319a6705c313ca35a6c72b",
+      "frontend/src/pages/RecordingDetailPaneRoute.tsx": "d7dc307b9344fd36c432e00ed791875375e8ca14479a73a8da9b7b1044d88925",
+      "frontend/src/pages/RecordingsPage.tsx": "8ad0e11ed391c77a12a01b2b1c718ffc051acd9d8c483f56b485e44da7a72f90",
+      "frontend/src/pages/SharedRecordingViewRoute.tsx": "0cacc84648e907518ae7b8d2b55756d7beb7bcb9d007ba93835f7a3fb1a3cb8a",
+      "frontend/src/routes.tsx": "8d7bec62b3189194ba720ee5952325c1b7f087cd1ab49124ed56d6cd98583a2b",
+      "frontend/src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+      "frontend/stapel.composition.json": "53effd37eb267e6b95ef6267371121f958bf43ace28995ec6f1a040816ee4089",
+      "frontend/stapel.nav.json": "9c3fb5e89aa40a0364258e831d5aa34a2a4b72dbbbd067b356ada825fa6cc271",
+      "frontend/stapel.theme.json": "ee605f6d37527d36534a9f48d5b454fa17032cf3f00f6189bc87a23c99f3bab5",
+      "frontend/tsconfig.json": "8c366c654272a547c1f23b4e6ad51d2d3bd4784299850963c35512a3fbb7bc2d",
+      "frontend/tsconfig.node.json": "618ba8345554eba24286d38ac836432e4c3f894c370a364a8da848f6d5dad59c",
+      "frontend/vite.config.ts": "3bf9f3d1a200672a7651deeb862b4ef523700a74184d4173d6a1285bcc1126ac"
+    },
+    "regenerated": [
+      "frontend/src/__tests__/generated.test.ts",
+      "frontend/src/__tests__/nav.test.ts",
+      "frontend/src/__tests__/shell-lint.test.ts",
+      "frontend/src/__tests__/shell.test.tsx",
+      "frontend/src/app.labels.generated.ts",
+      "frontend/src/chrome.generated.tsx",
+      "frontend/src/embeds.generated.tsx",
+      "frontend/src/nav.generated.ts",
+      "frontend/src/routes.tsx",
+      "frontend/stapel.composition.json"
+    ],
+    "regeneratedBy": "0.87.0"
+  },
+  "input": {
+    "name": "ik-stand",
+    "slug": "ik-stand",
+    "type": "monolith",
+    "title": "Involta Keyboard Stand",
+    "url": "https://ik-stand.local",
+    "modules": [
+      "auth",
+      "cdn",
+      "agent",
+      "docs",
+      "recordings"
+    ],
+    "auth": true,
+    "landing": false,
+    "authModel": "internal",
+    "authKinds": "password",
+    "posture": "prototype",
+    "theme": null,
+    "slots": {},
+    "strict": false,
+    "backendPrefixes": [
+      "ik-stand",
+      "admin",
+      "auth/api",
+      "auth/swagger",
+      "auth/schema.json",
+      "auth/admin",
+      "cdn/api",
+      "cdn/swagger",
+      "cdn/schema.json",
+      "cdn/admin",
+      "agent/api",
+      "agent/swagger",
+      "agent/schema.json",
+      "agent/admin",
+      "docs/api",
+      "docs/swagger",
+      "docs/schema.json",
+      "docs/admin",
+      "recordings/api",
+      "recordings/swagger",
+      "recordings/schema.json",
+      "recordings/admin",
+      "ws/docs"
+    ],
+    "backendUpstreamDefault": "svc-ik-stand:8000"
+  },
+  "navigation": {},
+  "resolved": {
+    "react": {
+      "platform": "react",
+      "preset": "dashboard",
+      "source": "default",
+      "chrome": "AppShell",
+      "sizeClasses": {
+        "compact": 0,
+        "medium": 768,
+        "expanded": 1200
+      },
+      "header": "app",
+      "primary": {
+        "compact": "drawer",
+        "medium": "rail",
+        "expanded": "side-panel"
+      },
+      "guest": {
+        "memberDestinations": "hide"
+      },
+      "audiences": {
+        "guest": {
+          "compact": {
+            "carrier": "stack",
+            "visible": [],
+            "more": []
+          },
+          "medium": {
+            "carrier": "stack",
+            "visible": [],
+            "more": []
+          },
+          "expanded": {
+            "carrier": "stack",
+            "visible": [],
+            "more": []
+          }
+        },
+        "member": {
+          "compact": {
+            "carrier": "drawer",
+            "visible": [
+              "recordings.list",
+              "app.benchmark",
+              "admin.root"
+            ],
+            "more": []
+          },
+          "medium": {
+            "carrier": "rail",
+            "visible": [
+              "recordings.list",
+              "app.benchmark",
+              "admin.root"
+            ],
+            "more": []
+          },
+          "expanded": {
+            "carrier": "side-panel",
+            "visible": [
+              "recordings.list",
+              "app.benchmark",
+              "admin.root"
+            ],
+            "more": []
+          }
+        }
+      },
+      "slots": {
+        "brand": "shell.brand",
+        "search": null,
+        "account": "auth.account_menu",
+        "cart": null,
+        "notifications": null,
+        "primaryAction": null,
+        "language": null,
+        "theme": "shell.theme",
+        "browse": null,
+        "footer": null
+      },
+      "home": "shell.home",
+      "signIn": "auth.login",
+      "bare": [],
+      "pending": [],
+      "notes": [
+        "account: auth.account_menu for a member; a guest sees the shell's sign-in entry",
+        "guest: internal accounts \u2014 the sign-in screen inside the shell, header only",
+        "no shortLabelKey on a destination a capped carrier shows (the full label is used): recordings.list, app.benchmark, admin.root"
+      ],
+      "reach": {
+        "/": "home",
+        "/app": "section",
+        "/app/admin": "menu:admin.root",
+        "/app/admin/auth-audit": "menu:admin.auth_audit",
+        "/app/admin/create-account": "menu:admin.users_create",
+        "/app/admin/service-keys": "menu:admin.service_keys",
+        "/app/admin/sso": "menu:admin.sso_orgs",
+        "/app/admin/staff-roles": "menu:admin.staff_roles",
+        "/app/benchmark": "menu:app.benchmark",
+        "/app/recordings": "menu:recordings.list",
+        "/app/recordings/:recordingId": "deep",
+        "/login": "signIn",
+        "/qr-confirm": "external",
+        "/share/:linkToken": "deep"
+      },
+      "paths": {
+        "auth.login": "/login",
+        "auth.qr_confirm": "/qr-confirm",
+        "share.view": "/share/:linkToken",
+        "recordings.list": "/app/recordings",
+        "recordings.detail": "/app/recordings/:recordingId",
+        "app.benchmark": "/app/benchmark",
+        "admin.root": "/app/admin",
+        "admin.sso_orgs": "/app/admin/sso",
+        "admin.service_keys": "/app/admin/service-keys",
+        "admin.staff_roles": "/app/admin/staff-roles",
+        "admin.users_create": "/app/admin/create-account",
+        "admin.auth_audit": "/app/admin/auth-audit"
+      },
+      "labels": {
+        "file": "src/app.labels.json",
+        "missing": []
+      },
+      "generated": {
+        "frontend/src/routes.tsx": "8d7bec62b3189194ba720ee5952325c1b7f087cd1ab49124ed56d6cd98583a2b",
+        "frontend/src/nav.generated.ts": "cbb4dab9f642da213bab91d86637174fed4708c18e319a6705c313ca35a6c72b",
+        "frontend/src/chrome.generated.tsx": "a94d79edf70698a1b62593345edd3efba79b191baa33628c598aff8a56b37fc7",
+        "frontend/src/embeds.generated.tsx": "b844e203aadb4ade2f5c711cc3e132d20bd01c7e8165613dff185cf42832f1f1",
+        "frontend/src/AppPage.tsx": "8338e67ce0c53cd3211b8c8d0596e829dcee2faca379942cf41dba90d493fdad",
+        "frontend/src/app.labels.generated.ts": "1d774bfe59e3043f19f6bf87902a2391790dc49c07550041e540e3eae4ea7817"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "app.benchmark",
+      "labelKey": "app.benchmark",
+      "icon": "list-ordered",
+      "path": "benchmark",
+      "level": "top",
+      "menuVisibleDefault": true,
+      "surface": "member",
+      "order": 45
+    }
+  ]
+}
